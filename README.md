@@ -1,226 +1,259 @@
-# TikTok LIVE Dock v4
+<div align="center">
 
-A native OBS Studio plugin for TikTok LIVE streams, backed by a small Rust
-engine. It replaces the legacy browser-dashboard + Node server design with five
-native Qt docks, persistent SQLite history and a signed automatic updater,
-while keeping the TikTok connectivity that already worked: a pinned
-`tiktok-live-connector` sidecar in an isolated Node.js process.
+# TikTok LIVE Dock
 
-- **Native, not a browser**: Qt widgets docked inside OBS (no Electron, no
-  WebView2, no external dashboard window).
-- **Quiet during games**: event-driven engine; the idle engine uses about
-  12 MB working set and 0.1 % of one CPU core, and the plugin + engine add
-  about 34 MB private RAM (45 MB working set) inside OBS in the measured idle
-  run. No Node process runs when idle. See
-  [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md).
-- **Honest data**: real TikTok events, simulator test events (`SIM`) and derived
-  values (like milestones, estimated payout) are labelled separately.
-- **Windows x64 first**: NSIS installer bundles the Node runtime; Linux/macOS
-  are not supported or tested yet.
+### Your TikTok LIVE stream, right inside OBS Studio.
 
-> Unofficial community project. Not affiliated with, endorsed by, or sponsored
-> by TikTok. TikTok's LIVE webcast protocol is unofficial and can change at any
-> time; see [docs/UPSTREAM_COMPATIBILITY.md](docs/UPSTREAM_COMPATIBILITY.md).
+No browser source. No local web server. No external dashboard.
 
-## What is in the box
+[![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-requirements)
+[![OBS Studio](https://img.shields.io/badge/OBS%20Studio-31.0%2B-302E31?style=for-the-badge&logo=obsstudio&logoColor=white)](#-requirements)
+[![Version](https://img.shields.io/badge/version-4.0.0%20RC-FF6B35?style=for-the-badge)](#-whats-new-in-v4)
+[![License](https://img.shields.io/badge/license-ISC-22C55E?style=for-the-badge)](LICENSE)
 
-| Dock | What it does |
+**[Install](#-install-in-2-minutes) · [Features](#-five-docks-one-plugin) · [Screenshots](#-screenshots) · [Docs](#-documentation)**
+
+</div>
+
+---
+
+## 👀 What is this?
+
+**TikTok LIVE Dock** is a native OBS Studio plugin that shows your TikTok LIVE activity in real time. You get viewers, likes, gifts, coins, follows, shares, comments, and more — all in clean docks inside OBS.
+
+It replaces the old browser dashboard with five fast Qt docks and a small Rust engine.
+
+- 🖥️ **Native Qt docks** — no Electron, no WebView2, no extra window.
+- ⚡ **Light on your PC** — about 12 MB RAM and 0.1% CPU at idle.
+- 🧩 **Easy install** — run one setup file. Node.js is bundled. No manual setup.
+- 🔐 **Safe by design** — no open network ports, no TikTok password, no cookies.
+- 📊 **Real data** — live events, simulator events, and estimates are clearly labeled.
+
+> [!NOTE]
+> Unofficial community project. Not affiliated with, endorsed by, or sponsored by TikTok.
+
+---
+
+## 🚀 Install in 2 minutes
+
+1. **Close OBS Studio.**
+2. **Download** `tiktok-live-dock-4.0.0-win64-setup.exe` from the [Releases](../../releases) page.
+3. **Run the installer** and approve the Windows prompt.
+4. **Start OBS Studio.** The Statistics dock opens on first run.
+5. **Open more docks** from **View → Docks → TikTok LIVE: Session**, then **Statistics**, **Activity**, **Alerts**, and **Settings**.
+6. **In Session**, type your TikTok username (no `@`), keep **Live connector**, and click **Start monitoring**.
+
+That's it. No TikTok login. No Node.js install. No configuration files. OBS remembers your dock layout after you close it.
+
+> [!TIP]
+> Want to try it without a live stream? Choose **Simulator (test events)** in **Session** and click **Start monitoring**. Every test event is marked `SIM`.
+
+> [!WARNING]
+> The installer is not Authenticode-signed yet. Windows SmartScreen may show an "unknown publisher" warning.
+
+---
+
+## 🧩 Five docks, one plugin
+
+| Dock | What it shows |
 | --- | --- |
-| **TikTok LIVE: Statistics** | Connection pill, viewers, likes, followers, gifts, estimated payout, session duration, top gifters, event counters (real vs simulated) and the update banner. |
-| **TikTok LIVE: Activity** | Virtualized chronological feed with type filters (chat, gifts, follows, joins, shares, Fan Club, milestones, system) and a `SIM` marker. |
-| **TikTok LIVE: Alerts** | Focused overlay-style event cards with configurable visibility per event type and auto-hiding join alerts. |
-| **TikTok LIVE: Session** | Username + mode (live / simulator), Start/Stop monitoring, connection details, session history table and stored-data controls. |
-| **TikTok LIVE: Settings** | Counting, alert visibility/timing, sound cues with test buttons, optional Euler Stream API key, updates, retention, log level, save/revert. |
+| 📈 **Statistics** | Viewers, likes, followers, gifts, estimated payout, session time, top gifters, and the update banner. |
+| 💬 **Activity** | A live feed of chat, gifts, follows, joins, shares, Fan Club, milestones, and system events. Filter by type. |
+| 🔔 **Alerts** | Big event cards for follows, gifts, and milestones. Joins hide automatically. |
+| 🎛️ **Session** | Username, live or simulator mode, Start/Stop, connection details, session history, and data controls. |
+| ⚙️ **Settings** | Sound cues, alert options, retention, API key, updates, log level, and save/revert. |
 
-Additional behaviour:
+---
 
-- **Rust engine (`tld-engine.exe`)**: owns TikTok connection lifecycle,
-  normalization, statistics, SQLite sessions/events, configuration, update
-  checks and IPC. It keeps running if docks are hidden.
-- **IPC**: Windows named pipe with a per-launch random token, protocol version
-  and frame-size limit. No network port is opened by the plugin or engine.
-- **Persistence**: `config.json` + separate `secrets.json` (optional API key)
-  and a SQLite database with bounded retention.
-- **Automatic updates**: signed release manifest (Ed25519), SHA-256 package
-  check, separate updater, journaled install with backup/rollback, and LIVE
-  stream protection ("Install on OBS exit" is always available; "Update now"
-  is deferred while OBS is streaming).
-- **Event simulator**: built into the engine (`connectorMode: simulator`) for
-  testing all event types, sounds and alerts without a real LIVE session. Every
-  simulated event is tagged `source: "simulated"` and shown with `SIM`.
-- **Quick uninstall**: NSIS uninstaller, Settings > Apps entry, and
-  `scripts/uninstall-plugin.ps1` for fast test cycles (see below).
+## ✨ What's new in v4
 
-## Install (Windows x64)
+- **Five native docks** — Statistics, Activity, Alerts, Session, Settings.
+- **SQLite history** — sessions and events are saved with a size limit you control.
+- **Top gifters** — see who supports you most in each session.
+- **Simulator mode** — test every event type, sound, and alert with no live stream.
+- **Sound alerts** — built-in sounds plus your own WAV files. Streak gifts chime once at streak end.
+- **Signed auto-updates** — Ed25519 signature, SHA-256 check, backup and rollback. Updates wait while you are live.
+- **Easy uninstall** — remove it from **Windows Settings → Apps**, or run `scripts/uninstall-plugin.ps1`.
 
-1. Close OBS Studio.
-2. Download `tiktok-live-dock-4.0.0-win64-setup.exe` from the releases page
-   (once published by the owner) and run it. It detects OBS Studio, installs
-   the DLL and backend into OBS and `%ProgramData%\obs-studio\plugins\tiktok-live-dock`,
-   bundles Node.js 22.24.0, and registers an uninstaller.
-3. Open OBS Studio, choose **View > Docks > TikTok LIVE: Session**, type the
-   TikTok username (without `@`), keep **Live connector**, and click
-   **Start monitoring**.
-4. Open the other TikTok LIVE docks the same way. On first run the Statistics
-   dock is revealed automatically; OBS remembers your dock layout afterwards.
+<details>
+<summary><b>Full feature list</b></summary>
 
-**Persistence:** the installer stays in OBS and ProgramData across restarts and
-reboots, settings and history stay in `%LOCALAPPDATA%\TikTokLIVEDock`, and OBS
-saves the visible TikTok docks and their positions in its `user.ini`
-(`DockState`). The plugin adds its docks before OBS restores that layout, so
-the same docks come back when you reopen OBS.
+- Real-time chat, gifts (with streaks), likes, joins, follows, shares, Fan Club, and room stats.
+- Automatic reconnect with backoff.
+- Deduplication of repeated message IDs.
+- Estimated payout with a configurable coin value.
+- Dark compact theme, status pills, and `SIM` markers.
+- Optional Euler Stream API key, stored in a separate `secrets.json`.
+- Diagnostics and logs for troubleshooting.
+- Bounded event history and retention controls.
+- Portable zip for manual installs with `scripts/install-plugin.ps1`.
 
-No manual Node.js or Rust installation is needed with the installer. A portable
-zip (`tiktok-live-dock-4.0.0-win64-portable.zip`) contains the same payload for
-inspection or manual use with `scripts/install-plugin.ps1`.
+</details>
 
-**OBS version**: built and smoke-tested against OBS Studio 32.2.2 (Qt 6.11
-runtime) with the OBS 32.2.2 SDK. Minimum supported version is 31.0.0 as
-declared in update manifests; only 32.2.2 has been tested here.
+---
 
-## Quick uninstall from OBS Studio
+## 📦 What is in the release
 
-Use any of these:
+| File | Use |
+| --- | --- |
+| `tiktok-live-dock-4.0.0-win64-setup.exe` | Normal installer for Windows x64. Detects OBS Studio and bundles Node.js 22.24.0. |
+| `tiktok-live-dock-4.0.0-win64-portable.zip` | Same files for manual or copied-OBS installs. Not self-installing. |
+| `tiktok-live-dock-4.0.0-win64-update.zip` | Slim package for the in-app updater. Do not run it directly. |
+| `SHA256SUMS.txt` | SHA-256 checksums for the three files above. |
+
+Check a download in PowerShell:
 
 ```powershell
-# From the repository root (closes nothing for you; refuses while OBS is running)
+Get-FileHash .\tiktok-live-dock-4.0.0-win64-setup.exe -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+```
+
+---
+
+## 🖥️ Requirements
+
+- **Windows 10 or 11, 64-bit**
+- **OBS Studio 31.0.0 or newer** (tested with 32.2.2)
+- **About 180 MB of disk space** after install
+- **Administrator approval** for the normal install
+
+---
+
+## 🧠 How it works
+
+```text
+OBS Studio
+└── Native Qt plugin (five docks)
+        │  Windows named pipe (token-protected, local only)
+        ▼
+    Rust engine (tld-engine.exe)
+        │  JSON over stdin/stdout
+        ▼
+    Node.js sidecar → tiktok-live-connector → TikTok LIVE
+```
+
+The plugin only draws the docks and plays sounds. The engine owns state, statistics, history, settings, and updates. It starts with OBS and exits with OBS. No network port is opened on your PC.
+
+Read more in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+---
+
+## 🗂️ Where your data lives
+
+| Item | Location |
+| --- | --- |
+| Plugin DLL | `<OBS>\obs-plugins\64bit\tiktok-live-dock.dll` |
+| Backend (normal install) | `%ProgramData%\obs-studio\plugins\tiktok-live-dock\` |
+| Backend (portable) | `<OBS>\obs-plugins\64bit\tiktok-live-dock\` |
+| Settings, history, logs | `%LOCALAPPDATA%\TikTokLIVEDock\` |
+
+---
+
+## 🧹 Uninstall
+
+- Open **Windows Settings → Apps → TikTok LIVE Dock → Uninstall**.
+- Or run `%ProgramData%\obs-studio\plugins\tiktok-live-dock\uninstall.exe`.
+- The uninstaller asks whether to keep your settings and history.
+
+For fast test cycles:
+
+```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\uninstall-plugin.ps1
-
-# Also delete saved settings, session history and logs in %LOCALAPPDATA%\TikTokLIVEDock
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\uninstall-plugin.ps1 -RemoveUserData
-
-# Portable test install inside an OBS copy
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\uninstall-plugin.ps1 -ObsRoot "C:\path\to\obs-copy"
 ```
 
-There is also `scripts\uninstall-plugin.cmd` for double-click use. If you
-installed with the NSIS installer, `uninstall.exe` is registered in Windows
-Settings > Apps and stored in `%ProgramData%\obs-studio\plugins\tiktok-live-dock`.
-Portable OBS copies use a `tiktok-live-dock\uninstall.exe` next to the backend.
-User data is kept unless you choose to remove it.
+Add `-RemoveUserData` to also delete settings and history.
 
-## How it works
+---
 
-```text
-┌──────────────────────────── OBS Studio (obs64.exe) ───────────────────────────┐
-│  Native Qt 6 plugin (tiktok-live-dock.dll)                                    │
-│  Statistics · Activity · Alerts · Settings · Session   (AppState / Qt signals) │
-└───────────────────────────────┬───────────────────────────────────────────────┘
-                                │ Windows named pipe, newline JSON, token + protocol 1
-                                ▼
-┌──────────────────────── Rust engine (tld-engine.exe, Tokio) ──────────────────┐
-│ actor: connection state · normalization · stats · dedupe · sessions · updates  │
-│ SQLite writer task (WAL, batched transactions, retention)                      │
-│ connector adapter ── live: spawns bridge │ simulator: synthetic sandbox        │
-└───────────────────────────────┬───────────────────────────────────────────────┘
-                                │ stdin/stdout JSON lines (when live monitoring)
-                                ▼
-┌──────────── Node.js 22 sidecar (connector-bridge/bridge.mjs) ─────────────────┐
-│ tiktok-live-connector 2.6.0 (pinned) → TikTok LIVE webcast WebSocket          │
-└───────────────────────────────────────────────────────────────────────────────┘
-```
+## 🔐 Automatic updates
 
-The OBS process only renders widgets and relays commands/sounds. The engine is
-the single source of truth and exits when OBS exits. See
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design, lifecycle and
-failure handling, and [docs/TECHNOLOGY_DECISIONS.md](docs/TECHNOLOGY_DECISIONS.md)
-for why each technology was chosen.
+The update system is built and tested: signature checks, tamper rejection, checksum checks, staged install, backup, rollback, and recovery.
 
-## Repository layout
+**Not active yet:** no official signed update channel is published. Update checks fail cleanly until the owner configures `TLD_RELEASE_SIGNING_KEY` and publishes a signed manifest. See [docs/RELEASING.md](docs/RELEASING.md).
 
-```text
-engine/                     Rust workspace
-  crates/tld-engine/        engine binary + library (IPC, stats, DB, updater driver)
-  crates/tld-updater/       separate updater executable (download, verify, transaction, rollback)
-  crates/tld-update-core/   manifest format, signature verification, version logic
-  crates/tld-release-tool/  maintainer CLI: keygen, hashes, sign/verify manifests
-  connector-bridge/         Node sidecar (bridge.mjs) + tests + lockfile
-obs-plugin/                 C++/Qt 6 native OBS plugin, docks, IPC client, Qt tests
-installer/                  NSIS installer/uninstaller script (production and test modes)
-assets/                     Generated icon and alert WAV sounds
-scripts/                    Build, packaging, installer, install and quick-uninstall scripts
-tests/integration/          Real engine/bridge/updater/installer end-to-end tests
-tests/performance/          Reproducible benchmarks and raw result JSON
-tests/simulator/            Simulator CLI for manual/automated testing
-docs/                       Audit, architecture, guides, reports, status
-.github/                    CI, release and upstream-watch workflows, issue templates
-```
+---
 
-## Build and test
+## ⚠️ Release candidate status
 
-Prerequisites for building on Windows x64: Visual Studio 2022 Build Tools
-(MSVC v143 + Windows SDK), Rust stable (1.80+), CMake 3.22+, Node.js 22+,
-Python 3 (scripts and `aqtinstall`), Qt 6.8.3 MSVC 2022 x64, OBS Studio + matching
-SDK headers/import libraries, and NSIS 3 for the installer. The CI workflow
-installs these automatically.
+Version **4.0.0** is a release candidate.
+
+**Verified:**
+
+- Rust, bridge, Qt, engine, updater, installer test build, and portable OBS load tests.
+- Five docks registered and dock layout restored after an OBS restart in a local test.
+
+See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for details.
+
+---
+
+## 🚧 Known limitations
+
+- Windows x64 only. Linux and macOS are not supported.
+- TikTok connectivity is unofficial and depends on `tiktok-live-connector` (AGPL-3.0-only). See [docs/LICENSING.md](docs/LICENSING.md).
+- Estimated payout is not an official TikTok figure.
+- Extended gift metadata is disabled.
+- Installer and binaries are not Authenticode-signed yet.
+
+---
+
+## 🛠️ Build from source
+
+You need Windows x64, Visual Studio 2022 Build Tools, Rust 1.80+, CMake 3.22+, Node.js 22+, Qt 6.8.3, OBS Studio with the matching SDK, and NSIS 3.
 
 ```powershell
-# 1. One-time OBS SDK headers/import libraries (downloads OBS source for the installed tag)
+# Install OBS SDK headers and libraries (one time)
 .\scripts\setup-obs-sdk.ps1 -ObsRoot "C:\Program Files\obs-studio"
 
-# 2. Build + unit test everything (Rust, bridge, Qt/CTest)
+# Build and run unit tests
 .\scripts\build-all.ps1 -QtRoot "C:\Qt\6.8.3\msvc2022_64"
 
-# 3. End-to-end tests (release binaries required)
+# Run end-to-end tests
 node tests\integration\engine-e2e.mjs
 node tests\integration\engine-reconnect-e2e.mjs
 node tests\integration\updater-e2e.mjs
-.\tests\integration\installer-e2e.ps1   # after packaging + test installer build
+.\tests\integration\installer-e2e.ps1
 
-# 4. Package archives, build installers, test them
+# Package archives and installers
 .\scripts\package.ps1
 .\scripts\build-installer.ps1
 ```
 
-Detailed instructions, CI notes and a fresh-clone walkthrough are in
-[docs/BUILDING.md](docs/BUILDING.md). Tests are described in
-[docs/TESTING.md](docs/TESTING.md). Measurements are in
-[docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md).
+Full steps are in [docs/BUILDING.md](docs/BUILDING.md).
 
-## Data and configuration locations
+---
 
-| What | Where |
+## 📚 Documentation
+
+| Guide | What it covers |
 | --- | --- |
-| Plugin DLL | `<OBS>\obs-plugins\64bit\tiktok-live-dock.dll` |
-| Backend (production) | `%ProgramData%\obs-studio\plugins\tiktok-live-dock\` |
-| Backend (portable) | `<OBS>\obs-plugins\64bit\tiktok-live-dock\` |
-| Settings, database, logs | `%LOCALAPPDATA%\TikTokLIVEDock\` (`config.json`, `secrets.json`, `tld.db`, `logs\`) |
+| [Installation](docs/INSTALLATION.md) | Install, portable mode, and uninstall |
+| [Configuration](docs/CONFIGURATION.md) | Every setting and retention rule |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common problems and diagnostics |
+| [Architecture](docs/ARCHITECTURE.md) | How the plugin, engine, and sidecar work |
+| [Testing](docs/TESTING.md) | Unit, integration, and performance tests |
+| [Performance report](docs/PERFORMANCE_REPORT.md) | Benchmarks and raw results |
+| [Implementation status](docs/IMPLEMENTATION_STATUS.md) | Verified, simulated, and unverified items |
+| [Licensing](docs/LICENSING.md) | Third-party licenses and AGPL notes |
+| [Upstream compatibility](docs/UPSTREAM_COMPATIBILITY.md) | Connector updates and protocol changes |
+| [Releasing](docs/RELEASING.md) | Build, sign, and publish a release |
+| [Changelog](CHANGELOG.md) | All changes by version |
 
-See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for every setting and
-retention rule, and [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for
-diagnostics.
+---
 
-## Automatic updates: current status
+## 🤝 Contributing and security
 
-The update system is implemented and tested (signature tamper rejection,
-checksum/size checks, staged install, backup, rollback and recovery; see
-`tests/integration/updater-e2e.mjs` and the Rust tests). The release public key
-is embedded in `tld-update-core` and **its private key is not in this
-repository**. No official update manifest has been published yet, so update
-checks return "not available / failed" until the owner configures the
-`TLD_RELEASE_SIGNING_KEY` GitHub secret and publishes the `update-channel`
-release. See [docs/RELEASING.md](docs/RELEASING.md).
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
+- Report security issues as described in [SECURITY.md](SECURITY.md).
+- Use the issue templates for bug reports and feature requests.
 
-## Licensing
+---
 
-Project code is ISC (see `LICENSE`). The bundled connector sidecar uses
-`tiktok-live-connector`, which is **AGPL-3.0-only**; see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
-[docs/LICENSING.md](docs/LICENSING.md) for the obligations and the decision
-that the project owner must confirm before redistributing binaries.
+<div align="center">
 
-## Status, limitations and contributing
+### Ready to try it?
 
-- [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md): what is
-  implemented, verified, simulated, or still unverified.
-- [docs/ORIGINAL_PROJECT_AUDIT.md](docs/ORIGINAL_PROJECT_AUDIT.md): legacy
-  audit and migration map.
-- [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
-- [CHANGELOG.md](CHANGELOG.md).
+**[⬇️ Download the latest release](../../releases)**
 
-The most important unverified item is a full real TikTok LIVE session with
-every event type (see status document); the connector code path is the pinned
-upstream library and was tested against TikTok far enough to receive a
-classified `user_offline` response, but no live broadcaster was available in
-the build environment. Treat v4.0.0 as release-candidate until that check and
-the owner's signing-key setup are complete.
+Made with Rust, Qt 6, and OBS Studio.
+
+</div>

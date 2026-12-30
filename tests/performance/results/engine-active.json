@@ -1,0 +1,83 @@
+{
+  "benchmark": "tld-engine",
+  "mode": "active",
+  "timestampUtc": "2026-12-20T21:24:34.016Z",
+  "engineVersion": "4.0.0",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "logicalCpus": 16,
+    "totalMemoryGb": 19.84,
+    "node": "v24.19.0"
+  },
+  "startupToFirstSnapshotMs": 146.6,
+  "measuredDurationSec": 21.23,
+  "process": {
+    "workingSetMb": 12.61,
+    "privateMb": 6.03,
+    "peakWorkingSetMb": 12.61,
+    "workingSetDeltaMb": 0.43,
+    "privateDeltaMb": 0.43,
+    "threads": 7,
+    "handles": 94,
+    "cpuSeconds": 0.563,
+    "cpuPercentOneCore": 2.65,
+    "cpuPercentOfAllCores": 0.17,
+    "readMb": 0,
+    "writeMb": 2.29,
+    "memorySamples": [
+      {
+        "tSec": 0,
+        "workingSetMb": 12.17,
+        "privateMb": 5.59
+      },
+      {
+        "tSec": 6.2,
+        "workingSetMb": 12.34,
+        "privateMb": 5.75,
+        "cpuSec": 0.734
+      },
+      {
+        "tSec": 11.5,
+        "workingSetMb": 12.51,
+        "privateMb": 5.93,
+        "cpuSec": 0.828
+      },
+      {
+        "tSec": 16.8,
+        "workingSetMb": 12.59,
+        "privateMb": 6.03,
+        "cpuSec": 0.828
+      }
+    ]
+  },
+  "workload": {
+    "eventSource": "built-in simulator (events marked source=simulated)",
+    "configuredTickMs": 5,
+    "eventsReceived": 1140,
+    "eventRatePerSec": 53.7,
+    "statsFramesReceived": 104,
+    "eventsByKind": {
+      "comment": 454,
+      "gift": 228,
+      "join": 114,
+      "follow": 114,
+      "share": 114,
+      "fan_club": 114,
+      "like_milestone": 2
+    },
+    "latencyMs": {
+      "samples": 1140,
+      "clockSkewNegativeCount": 769,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 13,
+      "mean": 0.03
+    },
+    "engineEventsProcessed": 1603,
+    "connectionState": "connected"
+  }
+}

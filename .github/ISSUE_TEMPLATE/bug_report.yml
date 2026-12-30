@@ -1,0 +1,81 @@
+name: Bug report
+description: Report a crash, connection problem, broken UI or installer issue.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste passwords, cookies, tokens, API keys or private account data.
+        Redact the engine token and `secrets.json` before attaching files.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - LIVE connection / reconnection
+        - Event data (chat, gifts, likes, follows, joins, shares, Fan Club)
+        - Statistics or sessions
+        - OBS docks / user interface
+        - Settings / persistence
+        - Installer / uninstaller
+        - Automatic updater
+        - Performance
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open OBS Studio ...
+        2. Open the Session dock ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: App version, OBS version and Windows version.
+      placeholder: "TikTok LIVE Dock 4.0.0, OBS 32.2.2, Windows 11 24H2"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Connector mode
+      options:
+        - Real TikTok LIVE
+        - Simulator (test events)
+        - Not connected
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: |
+        Engine logs: %LOCALAPPDATA%\TikTokLIVEDock\logs
+        OBS log: Help > Log Files > View Current Log
+        Remove tokens, API keys and private information first.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: I removed passwords, cookies, API keys and tokens from this report.
+          required: true
+        - label: This report is about TikTok LIVE Dock, not OBS Studio itself.
+          required: true

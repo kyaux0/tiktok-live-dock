@@ -1,0 +1,18 @@
+{
+  "name": "tld-connector-bridge",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Isolated Node.js sidecar for TikTok LIVE Dock v4. Wraps tiktok-live-connector and speaks newline-delimited JSON with the Rust engine over stdin/stdout.",
+  "type": "module",
+  "main": "bridge.mjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node bridge.mjs",
+    "test": "node --test test/bridge.test.mjs"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "2.6.0"
+  }
+}

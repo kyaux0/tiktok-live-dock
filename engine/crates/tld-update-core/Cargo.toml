@@ -1,0 +1,15 @@
+[package]
+name = "tld-update-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared update manifest model, canonical signing payload and Ed25519 verification for TikTok LIVE Dock."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ed25519-dalek.workspace = true
+base64.workspace = true
+thiserror.workspace = true
+hex.workspace = true

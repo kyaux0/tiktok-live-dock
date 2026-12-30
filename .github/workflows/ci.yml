@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-build-and-test:
+    name: Windows x64 build, test and package
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine -> target
+
+      - name: Install Qt 6.8.3 (MSVC 2022 x64)
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check aqtinstall
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O C:\Qt
+
+      - name: Install OBS Studio and NSIS
+        shell: pwsh
+        run: |
+          choco install obs-studio nsis -y --no-progress
+
+      - name: Prepare OBS SDK headers and import libraries
+        shell: pwsh
+        run: |
+          .\scripts\setup-obs-sdk.ps1 -ObsRoot 'C:\Program Files\obs-studio' -OutDir "$PWD\obs-plugin\build\obs-sdk"
+
+      - name: Audit production bridge dependencies
+        shell: pwsh
+        working-directory: engine/connector-bridge
+        run: |
+          npm ci --omit=dev
+          npm audit --omit=dev --audit-level=high
+
+      - name: Build and run unit tests (Rust, bridge, Qt, CTest)
+        shell: pwsh
+        run: |
+          .\scripts\build-all.ps1 -QtRoot 'C:\Qt\6.8.3\msvc2022_64' -BuildDir "$PWD\obs-plugin\build"
+
+      - name: Run end-to-end integration tests
+        shell: pwsh
+        run: |
+          $env:TLD_ENGINE_EXE = "$PWD\engine\target\release\tld-engine.exe"
+          $env:TLD_UPDATER_EXE = "$PWD\engine\target\release\tld-updater.exe"
+          node tests/integration/engine-e2e.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/integration/engine-reconnect-e2e.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/integration/updater-e2e.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble release payload and archives
+        shell: pwsh
+        run: |
+          .\scripts\package.ps1
+
+      - name: Build NSIS installers
+        shell: pwsh
+        run: |
+          .\scripts\build-installer.ps1
+
+      - name: Test installer, bundled runtime and quick uninstall
+        shell: pwsh
+        run: |
+          .\tests\integration\installer-e2e.ps1
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiktok-live-dock-windows-x64
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error

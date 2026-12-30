@@ -1,0 +1,198 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (must match VERSION)'
+        required: true
+      channel:
+        description: 'Release channel'
+        type: choice
+        options: [stable, beta]
+        default: stable
+      publish_update_channel:
+        description: 'Publish the signed update channel manifest (requires TLD_RELEASE_SIGNING_KEY)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build signed release
+    runs-on: windows-latest
+    timeout-minutes: 50
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version and channel
+        id: meta
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          $channel = 'stable'
+          if ('${{ github.event_name }}' -eq 'push' -and '${{ github.ref_name }}' -ne "v$version") {
+            throw "Tag '${{ github.ref_name }}' does not match VERSION 'v$version'."
+          }
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            if ('${{ github.event.inputs.version }}' -ne $version) {
+              throw "Input version '${{ github.event.inputs.version }}' does not match VERSION '$version'."
+            }
+            $channel = '${{ github.event.inputs.channel }}'
+          } elseif ($version -match '-') {
+            $channel = 'beta'
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "channel=$channel" >> $env:GITHUB_OUTPUT
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine -> target
+
+      - name: Install Qt 6.8.3 (MSVC 2022 x64)
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check aqtinstall
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O C:\Qt
+
+      - name: Install OBS Studio and NSIS
+        shell: pwsh
+        run: |
+          choco install obs-studio nsis -y --no-progress
+
+      - name: Prepare OBS SDK headers and import libraries
+        shell: pwsh
+        run: |
+          .\scripts\setup-obs-sdk.ps1 -ObsRoot 'C:\Program Files\obs-studio' -OutDir "$PWD\obs-plugin\build\obs-sdk"
+
+      - name: Build and test everything
+        shell: pwsh
+        run: |
+          .\scripts\build-all.ps1 -QtRoot 'C:\Qt\6.8.3\msvc2022_64' -BuildDir "$PWD\obs-plugin\build"
+
+      - name: Run end-to-end integration tests
+        shell: pwsh
+        run: |
+          $env:TLD_ENGINE_EXE = "$PWD\engine\target\release\tld-engine.exe"
+          $env:TLD_UPDATER_EXE = "$PWD\engine\target\release\tld-updater.exe"
+          node tests/integration/engine-e2e.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/integration/engine-reconnect-e2e.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/integration/updater-e2e.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble payload and archives
+        shell: pwsh
+        run: |
+          .\scripts\package.ps1
+
+      - name: Build NSIS installers
+        shell: pwsh
+        run: |
+          .\scripts\build-installer.ps1
+
+      - name: Test installer, bundled runtime and quick uninstall
+        shell: pwsh
+        run: |
+          .\tests\integration\installer-e2e.ps1
+
+      - name: Sign update manifest (only when signing key is configured)
+        id: manifest
+        shell: pwsh
+        env:
+          TLD_RELEASE_SIGNING_KEY: ${{ secrets.TLD_RELEASE_SIGNING_KEY }}
+        run: |
+          $version = '${{ steps.meta.outputs.version }}'
+          $channel = '${{ steps.meta.outputs.channel }}'
+          $tag = '${{ steps.meta.outputs.tag }}'
+          $keyPath = Join-Path $env:RUNNER_TEMP 'release-signing-key.txt'
+          if (-not $env:TLD_RELEASE_SIGNING_KEY) {
+            Write-Warning 'TLD_RELEASE_SIGNING_KEY is not configured. No update manifest will be published.'
+            "signed=false" >> $env:GITHUB_OUTPUT
+            exit 0
+          }
+          Set-Content -Path $keyPath -Value $env:TLD_RELEASE_SIGNING_KEY -Encoding Ascii -NoNewline
+          $pkg = Join-Path $PWD "dist\tiktok-live-dock-$version-win64-update.zip"
+          $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          $notesSource = Join-Path $PWD "docs\release-notes\$version.md"
+          if (Test-Path $notesSource) {
+            Copy-Item $notesSource $notes
+          } else {
+            Set-Content -Path $notes -Value "TikTok LIVE Dock $version. See CHANGELOG.md for details." -Encoding UTF8
+          }
+          $url = "https://github.com/kyaux0/tiktok-live-dock/releases/download/$tag/$(Split-Path -Leaf $pkg)"
+          $size = (Get-Item $pkg).Length
+          $manifestDir = Join-Path $PWD 'dist\update-channel'
+          New-Item -ItemType Directory -Force -Path $manifestDir | Out-Null
+          $manifest = Join-Path $manifestDir "$channel.json"
+          $tool = Join-Path $PWD 'engine\target\release\tld-release-tool.exe'
+          & $tool sign-manifest --key $keyPath --version $version --channel $channel `
+            --package-url $url --package-size $size --package-file $pkg --notes-file $notes `
+            --min-obs 31.0.0 --components "engine=$version,obsPlugin=$version,connectorBridge=$version" `
+            --out $manifest
+          if ($LASTEXITCODE -ne 0) { throw 'Manifest signing failed.' }
+          & $tool verify-manifest --manifest $manifest
+          if ($LASTEXITCODE -ne 0) { throw 'Signed manifest failed verification with the embedded release key.' }
+          Remove-Item -Force $keyPath -ErrorAction SilentlyContinue
+          "signed=true" >> $env:GITHUB_OUTPUT
+          "channel=$channel" >> $env:GITHUB_OUTPUT
+
+      - name: Create or update GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = '${{ steps.meta.outputs.version }}'
+          $tag = '${{ steps.meta.outputs.tag }}'
+          $channel = '${{ steps.meta.outputs.channel }}'
+          $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          if (-not (Test-Path $notes)) {
+            Set-Content -Path $notes -Value "TikTok LIVE Dock $version. See CHANGELOG.md for details." -Encoding UTF8
+          }
+          $assets = @(
+            "dist\tiktok-live-dock-$version-win64-setup.exe",
+            "dist\tiktok-live-dock-$version-win64-portable.zip",
+            "dist\tiktok-live-dock-$version-win64-update.zip",
+            "dist\SHA256SUMS.txt"
+          )
+          $existing = gh release view $tag --json tagName 2>$null
+          $extra = @()
+          if ($channel -eq 'beta') { $extra += '--prerelease' }
+          if (-not $existing) {
+            gh release create $tag @assets --title "TikTok LIVE Dock $version" --notes-file $notes @extra
+          } else {
+            gh release upload $tag @assets --clobber
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub Release step failed.' }
+
+      - name: Publish rolling update-channel manifest
+        if: steps.manifest.outputs.signed == 'true' && (github.event_name == 'push' || inputs.publish_update_channel)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $channel = '${{ steps.manifest.outputs.channel }}'
+          $manifest = "dist\update-channel\$channel.json"
+          gh release view update-channel *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create update-channel --title 'Update channel manifests' --notes 'Signed update manifests fetched by TikTok LIVE Dock. Do not edit these files by hand.' --latest=false
+          }
+          gh release upload update-channel $manifest --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Publishing the update channel manifest failed.' }

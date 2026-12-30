@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Build and troubleshooting documentation
+    url: https://github.com/kyaux0/tiktok-live-dock/tree/main/docs
+    about: Read BUILDING.md, TROUBLESHOOTING.md and the user guide before opening an issue.
+  - name: Report a security vulnerability
+    url: https://github.com/kyaux0/tiktok-live-dock/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue for security problems.

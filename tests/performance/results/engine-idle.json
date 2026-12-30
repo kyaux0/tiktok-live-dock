@@ -1,0 +1,54 @@
+{
+  "benchmark": "tld-engine",
+  "mode": "idle",
+  "timestampUtc": "2026-12-20T21:21:04.029Z",
+  "engineVersion": "4.0.0",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "logicalCpus": 16,
+    "totalMemoryGb": 19.84,
+    "node": "v24.19.0"
+  },
+  "startupToFirstSnapshotMs": 133.2,
+  "measuredDurationSec": 13.76,
+  "process": {
+    "workingSetMb": 11.76,
+    "privateMb": 5.34,
+    "peakWorkingSetMb": 11.76,
+    "workingSetDeltaMb": 0,
+    "privateDeltaMb": 0,
+    "threads": 7,
+    "handles": 94,
+    "cpuSeconds": 0.016,
+    "cpuPercentOneCore": 0.11,
+    "cpuPercentOfAllCores": 0.01,
+    "readMb": 0,
+    "writeMb": 0,
+    "memorySamples": [
+      {
+        "tSec": 0,
+        "workingSetMb": 11.76,
+        "privateMb": 5.34
+      },
+      {
+        "tSec": 6.4,
+        "workingSetMb": 11.76,
+        "privateMb": 5.34,
+        "cpuSec": 0.063
+      },
+      {
+        "tSec": 12.1,
+        "workingSetMb": 11.76,
+        "privateMb": 5.34,
+        "cpuSec": 0.063
+      }
+    ]
+  },
+  "workload": {
+    "eventSource": "none (no monitoring started)",
+    "eventsReceived": 0,
+    "lastStats": null
+  }
+}

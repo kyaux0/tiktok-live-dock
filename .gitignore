@@ -1,3 +1,54 @@
+# Build output
+target/
+build/
+dist/
+out/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+!scripts/*.ps1
+!scripts/*.cmd
+
+# Dependencies (installed from lock files)
 node_modules/
+.pnpm-store/
+npm-debug.log*
+
+# Local configuration, secrets and runtime data
 .env
+.env.*
+*.key
+*.pem
+secrets.json
+config.json
+runtime.json
+engine.token
+tld.db
+tld.db-*
+update-status.json
+last-exit.json
+
+# Downloaded SDKs / caches used by local build scripts
+.obs-sdk/
+.qt/
+.tools/
+.cache/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Test / benchmark artifacts
+test-results/
+coverage/
 *.log
+*.tmp
+*.bak

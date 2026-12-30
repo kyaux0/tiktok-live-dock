@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tld-update-core",
+    "crates/tld-engine",
+    "crates/tld-updater",
+    "crates/tld-release-tool",
+]
+
+[workspace.package]
+version = "4.0.0"
+edition = "2021"
+license = "ISC"
+authors = ["TikTok LIVE Dock contributors"]
+repository = "https://github.com/kyaux0/tiktok-live-dock"
+rust-version = "1.80"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "process", "io-util", "sync", "time", "fs", "signal"] }
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+ed25519-dalek = { version = "2", features = ["fast", "std", "zeroize", "rand_core"] }
+base64 = "0.22"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+getrandom = "0.2"
+hex = "0.4"
+tld-update-core = { path = "crates/tld-update-core" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.dev.package."*"]
+opt-level = 1

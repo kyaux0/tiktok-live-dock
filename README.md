@@ -1,566 +1,226 @@
-# ⚡ TikTok LIVE Dock
+# TikTok LIVE Dock v4
 
-### A lightweight, self-hosted TikTok LIVE dashboard built for OBS Studio.
+A native OBS Studio plugin for TikTok LIVE streams, backed by a small Rust
+engine. It replaces the legacy browser-dashboard + Node server design with five
+native Qt docks, persistent SQLite history and a signed automatic updater,
+while keeping the TikTok connectivity that already worked: a pinned
+`tiktok-live-connector` sidecar in an isolated Node.js process.
 
-**No TikTok LIVE Studio. No heavyweight browser docks. No unnecessary background monitoring.**
+- **Native, not a browser**: Qt widgets docked inside OBS (no Electron, no
+  WebView2, no external dashboard window).
+- **Quiet during games**: event-driven engine; the idle engine uses about
+  12 MB working set and 0.1 % of one CPU core, and the plugin + engine add
+  about 34 MB private RAM (45 MB working set) inside OBS in the measured idle
+  run. No Node process runs when idle. See
+  [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md).
+- **Honest data**: real TikTok events, simulator test events (`SIM`) and derived
+  values (like milestones, estimated payout) are labelled separately.
+- **Windows x64 first**: NSIS installer bundles the Node runtime; Linux/macOS
+  are not supported or tested yet.
 
-TikTok LIVE Dock connects to a TikTok LIVE through [`tiktok-live-connector`](https://github.com/zerodytrash/TikTok-Live-Connector), processes LIVE events locally with Node.js, and sends them to lightweight browser dashboards through WebSockets.
+> Unofficial community project. Not affiliated with, endorsed by, or sponsored
+> by TikTok. TikTok's LIVE webcast protocol is unofficial and can change at any
+> time; see [docs/UPSTREAM_COMPATIBILITY.md](docs/UPSTREAM_COMPATIBILITY.md).
 
-The goal is simple:
+## What is in the box
 
-> **Give streamers the LIVE information they actually need without making their streaming PC work harder than necessary.**
+| Dock | What it does |
+| --- | --- |
+| **TikTok LIVE: Statistics** | Connection pill, viewers, likes, followers, gifts, estimated payout, session duration, top gifters, event counters (real vs simulated) and the update banner. |
+| **TikTok LIVE: Activity** | Virtualized chronological feed with type filters (chat, gifts, follows, joins, shares, Fan Club, milestones, system) and a `SIM` marker. |
+| **TikTok LIVE: Alerts** | Focused overlay-style event cards with configurable visibility per event type and auto-hiding join alerts. |
+| **TikTok LIVE: Session** | Username + mode (live / simulator), Start/Stop monitoring, connection details, session history table and stored-data controls. |
+| **TikTok LIVE: Settings** | Counting, alert visibility/timing, sound cues with test buttons, optional Euler Stream API key, updates, retention, log level, save/revert. |
 
----
+Additional behaviour:
 
-## 📸 Preview
+- **Rust engine (`tld-engine.exe`)**: owns TikTok connection lifecycle,
+  normalization, statistics, SQLite sessions/events, configuration, update
+  checks and IPC. It keeps running if docks are hidden.
+- **IPC**: Windows named pipe with a per-launch random token, protocol version
+  and frame-size limit. No network port is opened by the plugin or engine.
+- **Persistence**: `config.json` + separate `secrets.json` (optional API key)
+  and a SQLite database with bounded retention.
+- **Automatic updates**: signed release manifest (Ed25519), SHA-256 package
+  check, separate updater, journaled install with backup/rollback, and LIVE
+  stream protection ("Install on OBS exit" is always available; "Update now"
+  is deferred while OBS is streaming).
+- **Event simulator**: built into the engine (`connectorMode: simulator`) for
+  testing all event types, sounds and alerts without a real LIVE session. Every
+  simulated event is tagged `source: "simulated"` and shown with `SIM`.
+- **Quick uninstall**: NSIS uninstaller, Settings > Apps entry, and
+  `scripts/uninstall-plugin.ps1` for fast test cycles (see below).
 
-<img width="1919" height="1020" alt="image" src="https://github.com/user-attachments/assets/1c595299-3428-49bc-a08b-064fc0cd0414" />
+## Install (Windows x64)
 
+1. Close OBS Studio.
+2. Download `tiktok-live-dock-4.0.0-win64-setup.exe` from the releases page
+   (once published by the owner) and run it. It detects OBS Studio, installs
+   the DLL and backend into OBS and `%ProgramData%\obs-studio\plugins\tiktok-live-dock`,
+   bundles Node.js 22.24.0, and registers an uninstaller.
+3. Open OBS Studio, choose **View > Docks > TikTok LIVE: Session**, type the
+   TikTok username (without `@`), keep **Live connector**, and click
+   **Start monitoring**.
+4. Open the other TikTok LIVE docks the same way. On first run the Statistics
+   dock is revealed automatically; OBS remembers your dock layout afterwards.
 
----
+**Persistence:** the installer stays in OBS and ProgramData across restarts and
+reboots, settings and history stay in `%LOCALAPPDATA%\TikTokLIVEDock`, and OBS
+saves the visible TikTok docks and their positions in its `user.ini`
+(`DockState`). The plugin adds its docks before OBS restores that layout, so
+the same docks come back when you reopen OBS.
 
-# ✨ Features
+No manual Node.js or Rust installation is needed with the installer. A portable
+zip (`tiktok-live-dock-4.0.0-win64-portable.zip`) contains the same payload for
+inspection or manual use with `scripts/install-plugin.ps1`.
 
-| Feature | Status |
-| --- | :---: |
-| 👀 Concurrent viewers | ✅ |
-| ❤️ Total likes | ✅ |
-| 👥 Total channel followers | ✅ |
-| ➕ New LIVE followers | ✅ |
-| 💬 LIVE comments | ✅ |
-| 🎁 Gift tracking | ✅ |
-| 🪙 Coins tracking | ✅ |
-| 💵 Estimated USD | ✅ |
-| 👋 Viewer joins | ✅ |
-| ⭐ Fan Club events | ✅ |
-| 🔄 Automatic reconnect | ✅ |
-| 🔴 LIVE connection status | ✅ |
-| 📊 Statistics dashboard | ✅ |
-| 📢 Alerts dashboard | ✅ |
-| 💬 Combined real-time activity feed | ✅ |
-| 🔊 Configurable sound alerts | ✅ |
-| ❤️ Like milestone sound alerts | ✅ |
-| 💾 Saved username/configuration | ✅ |
-| ⚡ Local WebSocket communication | ✅ |
-| 🖥️ Hardware monitoring | ❌ |
-| 🧪 Test Mode | ❌ |
+**OBS version**: built and smoke-tested against OBS Studio 32.2.2 (Qt 6.11
+runtime) with the OBS 32.2.2 SDK. Minimum supported version is 31.0.0 as
+declared in update manifests; only 32.2.2 has been tested here.
 
----
+## Quick uninstall from OBS Studio
 
-# 🖥️ Two-Dashboard Design
+Use any of these:
 
-TikTok LIVE Dock provides two independent dashboards designed specifically for use as OBS Studio docks.
+```powershell
+# From the repository root (closes nothing for you; refuses while OBS is running)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\uninstall-plugin.ps1
+
+# Also delete saved settings, session history and logs in %LOCALAPPDATA%\TikTokLIVEDock
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\uninstall-plugin.ps1 -RemoveUserData
+
+# Portable test install inside an OBS copy
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\uninstall-plugin.ps1 -ObsRoot "C:\path\to\obs-copy"
+```
+
+There is also `scripts\uninstall-plugin.cmd` for double-click use. If you
+installed with the NSIS installer, `uninstall.exe` is registered in Windows
+Settings > Apps and stored in `%ProgramData%\obs-studio\plugins\tiktok-live-dock`.
+Portable OBS copies use a `tiktok-live-dock\uninstall.exe` next to the backend.
+User data is kept unless you choose to remove it.
+
+## How it works
 
 ```text
-                         TikTok LIVE
-                              │
-                              ▼
-                   TikTok Live Connector
-                              │
-                              ▼
-                        Node.js Server
-                              │
-                         WebSocket
-                              │
-                 ┌────────────┴────────────┐
-                 ▼                         ▼
-        Statistics Dashboard        Alerts Dashboard
-                 │                         │
-                 └────────────┬────────────┘
-                              ▼
-                         OBS Studio
+┌──────────────────────────── OBS Studio (obs64.exe) ───────────────────────────┐
+│  Native Qt 6 plugin (tiktok-live-dock.dll)                                    │
+│  Statistics · Activity · Alerts · Settings · Session   (AppState / Qt signals) │
+└───────────────────────────────┬───────────────────────────────────────────────┘
+                                │ Windows named pipe, newline JSON, token + protocol 1
+                                ▼
+┌──────────────────────── Rust engine (tld-engine.exe, Tokio) ──────────────────┐
+│ actor: connection state · normalization · stats · dedupe · sessions · updates  │
+│ SQLite writer task (WAL, batched transactions, retention)                      │
+│ connector adapter ── live: spawns bridge │ simulator: synthetic sandbox        │
+└───────────────────────────────┬───────────────────────────────────────────────┘
+                                │ stdin/stdout JSON lines (when live monitoring)
+                                ▼
+┌──────────── Node.js 22 sidecar (connector-bridge/bridge.mjs) ─────────────────┐
+│ tiktok-live-connector 2.6.0 (pinned) → TikTok LIVE webcast WebSocket          │
+└───────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## 📊 Statistics Dashboard
+The OBS process only renders widgets and relays commands/sounds. The engine is
+the single source of truth and exits when OBS exits. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design, lifecycle and
+failure handling, and [docs/TECHNOLOGY_DECISIONS.md](docs/TECHNOLOGY_DECISIONS.md)
+for why each technology was chosen.
 
-The Statistics Dock is available at:
+## Repository layout
 
 ```text
-http://localhost:3000/
+engine/                     Rust workspace
+  crates/tld-engine/        engine binary + library (IPC, stats, DB, updater driver)
+  crates/tld-updater/       separate updater executable (download, verify, transaction, rollback)
+  crates/tld-update-core/   manifest format, signature verification, version logic
+  crates/tld-release-tool/  maintainer CLI: keygen, hashes, sign/verify manifests
+  connector-bridge/         Node sidecar (bridge.mjs) + tests + lockfile
+obs-plugin/                 C++/Qt 6 native OBS plugin, docks, IPC client, Qt tests
+installer/                  NSIS installer/uninstaller script (production and test modes)
+assets/                     Generated icon and alert WAV sounds
+scripts/                    Build, packaging, installer, install and quick-uninstall scripts
+tests/integration/          Real engine/bridge/updater/installer end-to-end tests
+tests/performance/          Reproducible benchmarks and raw result JSON
+tests/simulator/            Simulator CLI for manual/automated testing
+docs/                       Audit, architecture, guides, reports, status
+.github/                    CI, release and upstream-watch workflows, issue templates
 ```
 
-It displays:
+## Build and test
 
-* 🔴 LIVE connection status
-* 👀 Concurrent viewers
-* ❤️ Total likes
-* 👥 Total channel followers
-* ➕ New followers during the current LIVE
-* 🪙 Coins
-* 💵 Estimated USD
-* 👤 Monitored TikTok username
-* 🔊 Sound alert controls
+Prerequisites for building on Windows x64: Visual Studio 2022 Build Tools
+(MSVC v143 + Windows SDK), Rust stable (1.80+), CMake 3.22+, Node.js 22+,
+Python 3 (scripts and `aqtinstall`), Qt 6.8.3 MSVC 2022 x64, OBS Studio + matching
+SDK headers/import libraries, and NSIS 3 for the installer. The CI workflow
+installs these automatically.
 
-The monitored username can be changed directly from the dashboard.
+```powershell
+# 1. One-time OBS SDK headers/import libraries (downloads OBS source for the installed tag)
+.\scripts\setup-obs-sdk.ps1 -ObsRoot "C:\Program Files\obs-studio"
 
-### 🔌 Connecting to a LIVE
+# 2. Build + unit test everything (Rust, bridge, Qt/CTest)
+.\scripts\build-all.ps1 -QtRoot "C:\Qt\6.8.3\msvc2022_64"
 
-**The Dock does not automatically attempt to connect when it starts.**
+# 3. End-to-end tests (release binaries required)
+node tests\integration\engine-e2e.mjs
+node tests\integration\engine-reconnect-e2e.mjs
+node tests\integration\updater-e2e.mjs
+.\tests\integration\installer-e2e.ps1   # after packaging + test installer build
 
-The user must configure the monitored username and click:
-
-> **Save & Connect**
-
-Only then does the server begin attempting to connect to the TikTok LIVE.
-
-This prevents the Dock from unexpectedly attempting connections simply because the dashboard was opened.
-
-The configured username and relevant settings are saved locally in:
-
-```text
-dock-config.json
+# 4. Package archives, build installers, test them
+.\scripts\package.ps1
+.\scripts\build-installer.ps1
 ```
 
----
-
-# 📢 Alerts Dashboard
-
-The Alerts Dock is available at:
-
-```text
-http://localhost:3000/alerts.html
-```
-
-It contains a combined real-time activity feed displaying:
-
-* 💬 Comments
-* 🎁 Gifts
-* ➕ New followers
-* 👋 Viewers joining
-* ⭐ Fan Club events
-
-Keeping events in one feed allows all important LIVE activity to remain visible without requiring multiple browser dashboards.
-
----
-
-## 💬 Comments
-
-Comment alerts display:
-
-* 💬 Comment icon
-* Username
-* Comment content
-
-Comments appear in real time as they are received from the LIVE.
-
----
-
-## 🎁 Gifts
-
-Gift alerts display relevant information including:
-
-* 🎁 Gift icon
-* Sender
-* Gift name
-* Quantity
-* Diamond value
-* Estimated USD value
-
-Diamond and USD values are estimates based on the gift information available through the connector.
-
----
-
-## ➕ Follow Alerts
-
-Follow alerts are intentionally compact.
-
-They display:
-
-* ➕ Follow icon
-* Username
-
----
-
-## 👋 Join Alerts
-
-Join alerts display:
-
-* 👋 Join icon
-* Username
-
-Join notifications are temporary and automatically fade from the feed to prevent the dashboard from becoming unnecessarily cluttered.
-
----
-
-## ⭐ Fan Club Alerts
-
-Fan Club-related events exposed by the connector are displayed alongside other LIVE activity.
-
----
-
-# 🔊 Sound Alerts
-
-TikTok LIVE Dock supports configurable sound alerts.
-
-**Sound alerts are disabled by default.**
-
-Users can enable or disable the available sound notifications from the Statistics Dock.
-
-Sound notifications can be used for LIVE activity such as supported gifts and like milestones.
-
-### ❤️ Like Milestones
-
-The Dock can play a sound when a configured like milestone is reached, allowing streamers to receive an audible notification without constantly watching the dashboard.
-
----
-
-# 🧠 How It Works
-
-The server establishes a connection to the configured TikTok LIVE and listens for supported Webcast events.
-
-Events are processed locally and broadcast to connected dashboard clients through WebSockets.
-
-For example:
-
-```json
-{
-  "type": "gift",
-  "user": "viewer123",
-  "giftName": "Rose",
-  "repeatCount": 3
-}
-```
-
-The browser receives the event and immediately updates the appropriate dashboard.
-
-Both dashboards communicate with the same Node.js backend, keeping their information synchronized.
-
----
-
-# 📊 Supported LIVE Events
-
-## 💬 Chat
-
-Receives:
-
-* Username
-* Display name
-* Message
-
-Comments are displayed in the combined Alerts Dock.
-
----
-
-## 🎁 Gifts
-
-Receives basic gift information including:
-
-* Sender
-* Gift name
-* Quantity
-* Gift ID when available
-* Gift type when available
-* Streak state when available
-
-Extended gift information remains disabled.
-
-The project uses:
-
-```js
-enableExtendedGiftInfo: false
-```
-
-This keeps the project lightweight and avoids requiring the additional signing infrastructure associated with extended gift information.
-
----
-
-## 🪙 Coins & Estimated USD
-
-Diamond values are calculated from the gift information received by the connector.
-
-The Dock also provides an estimated USD value.
-
-These values should be treated as **estimates**, not official TikTok payout figures.
-
----
-
-## 👋 Viewer Joins
-
-Displays users entering the LIVE when the corresponding event is received.
-
-Join alerts automatically fade from the Alerts Dock after the configured 5-seconds timeout.
-
-Join alerts can be disabled in the Settings.
-
----
-
-## ➕ Follows
-
-Tracks new followers received during the current LIVE.
-
-The Statistics Dock also maintains the total channel follower count when the corresponding information is available.
-
----
-
-## ⭐ Fan Club
-
-Displays Fan Club-related events exposed by the connector.
-
----
-
-## ❤️ Likes
-
-Tracks the reported total like count when available.
-
-The Dock also supports like milestone sound notifications.
-
----
-
-## 👀 Viewers
-
-Displays the current LIVE viewer count using the available room statistics.
-
----
-
-# 🔴 LIVE Connection
-
-The Statistics Dock provides a clear connection status:
-
-```text
-🔴 LIVE CONNECTED
-```
-
-or
-
-```text
-⚫ LIVE DISCONNECTED
-```
-
-If an established connection unexpectedly drops, the server can automatically attempt to reconnect.
-
-**Automatic reconnect only applies after the user has explicitly connected using `Save & Connect`.**
-
-Opening the Dock by itself does not initiate a LIVE connection.
-
----
-
-# 👤 Username & Configuration
-
-The monitored TikTok username does not need to be hard-coded into `server.js`.
-
-It can be configured directly through the Statistics Dock.
-
-After clicking:
-
-> **Save & Connect**
-
-the configuration is saved locally in:
-
-```text
-dock-config.json
-```
-
-This allows the Dock to remember its configuration between sessions.
-
----
-
-# ⚡ Lightweight by Design
-
-TikTok LIVE Dock is deliberately lightweight.
-
-The server:
-
-* Does not continuously poll hardware statistics.
-* Does not run unnecessary background monitoring.
-* Uses WebSockets for event delivery.
-* Runs the dashboards locally.
-* Keeps the browser UI minimal.
-* Separates statistics from alerts.
-* Uses a single Node.js backend for both dashboards.
-
-Actual CPU and memory usage will vary depending on the system and workload.
-
----
-
-# 🛠️ Installation
-
-## Requirements
-
-* [Node.js](https://nodejs.org/)
-* A TikTok account capable of starting a LIVE
-* OBS Studio if you want to use the Dock alongside OBS
-
-## Clone
-
-```bash
-git clone https://github.com/kyaux0/tiktok-live-dock.git
-cd tiktok-live-dock
-```
-
-## Start
-
-Run:
-
-```text
-start.bat
-```
-
-`start.bat` handles installation and starts the TikTok LIVE Dock automatically.
-
-Once the Dock is running, open:
-
-```text
-http://localhost:3000/
-http://localhost:3000/alerts.html
-```
-
-The Dock will **not** attempt to connect to a TikTok LIVE automatically.
-
-Configure the monitored username and click **Save & Connect** to begin monitoring the LIVE.
-
----
-
-# 📁 Project Structure
-
-```text
-tiktok-live-dock/
-│
-├── public/
-│   ├── index.html
-│   └── alerts.html
-│
-├── server.js
-├── start.bat
-├── package.json
-├── package-lock.json
-├── dock-config.json
-├── sound-config.json
-├── .gitignore
-└── README.md
-```
-
----
-
-# 🔌 Architecture
-
-The project consists of three main layers.
-
-## 1. TikTok Connection
-
-`TikTokLiveConnection` receives LIVE events.
-
-## 2. Node.js Server
-
-Express serves the dashboards while WebSocket broadcasts events to connected clients.
-
-The server maintains shared LIVE state including:
-
-* Viewer count
-* Like count
-* Follower count
-* New LIVE followers
-* Diamonds
-* Estimated USD
-* LIVE connection state
-
-## 3. Browser Dashboards
-
-The browser dashboards receive events through WebSocket and render the corresponding information.
-
-```text
-                         ┌──────────────────────┐
-                         │      TikTok LIVE     │
-                         └──────────┬───────────┘
-                                    │
-                                    ▼
-                         ┌──────────────────────┐
-                         │ tiktok-live-connector│
-                         └──────────┬───────────┘
-                                    │
-                                    ▼
-                         ┌──────────────────────┐
-                         │     Node.js Server   │
-                         │                      │
-                         │ Express + WebSocket  │
-                         └──────────┬───────────┘
-                                    │
-                         ┌──────────┴──────────┐
-                         │                     │
-                         ▼                     ▼
-                ┌─────────────────┐   ┌─────────────────┐
-                │ Statistics Dock │   │  Alerts Dock    │
-                │                 │   │                 │
-                │ Viewers         │   │ Comments        │
-                │ Likes           │   │ Gifts           │
-                │ Followers       │   │ Follows         │
-                │ New Followers   │   │ Joins           │
-                │ Diamonds        │   │ Fan Club        │
-                │ Est. USD        │   │                 │
-                │ Settings        │   |                 │
-                └─────────────────┘   └─────────────────┘
-```
-
----
-
-# 🗺️ Roadmap
-
-Potential future improvements:
-
-* [ ] Improved gift/diamond handling
-* [ ] More LIVE event types
-* [ ] Customizable dashboard layout
-* [ ] Custom themes
-* [ ] Better event filtering
-* [ ] Persistent LIVE statistics
-* [ ] More OBS-focused integration
-* [ ] Installation/setup improvements
-* [ ] Additional dashboard customization
-* [ ] More configurable alert behavior
-
-The roadmap is intentionally flexible and will evolve as the project develops.
-
----
-
-# 🤝 Contributing
-
-Contributions, bug reports, feature requests, and improvements are welcome.
-
-If you find a problem:
-
-1. Check the existing issues.
-2. Open a new issue with reproduction steps and relevant console output.
-3. For code changes, open a pull request.
-
-Please avoid posting private account information, authentication credentials, cookies, or tokens.
-
----
-
-# 🔐 External Signing / Dependencies
-
-[Exact explanation of whether signing is handled locally or by an external service.]
-
-TikTok LIVE Dock uses `tiktok-live-connector` for the LIVE connection. 
-It does not use TikTok's official API for LIVE webcast data.
-
-Because TikTok's LIVE webcast protocol is unofficial, changes made by TikTok
-may break functionality without notice.
-
----
-
-# ⚠️ Disclaimer
-
-**TikTok LIVE Dock is an unofficial community project.**
-
-It is not affiliated with, endorsed by, or sponsored by TikTok.
-
-This project uses [`tiktok-live-connector`](https://github.com/zerodytrash/TikTok-Live-Connector) to receive LIVE data.
-
-TikTok may change its systems or LIVE endpoints at any time, which can affect functionality.
-
----
-
-# 📄 License
-
-This project is licensed under the **ISC License**.
-
-See [`LICENSE`](LICENSE) for details.
-
----
-
-## ⭐ Like the project?
-
-If TikTok LIVE Dock is useful to you, consider giving the repository a ⭐.
-
-It helps the project get discovered and motivates further development.
-
-**Built for streamers who want their PC to spend its resources on the stream — not the dashboard.**
+Detailed instructions, CI notes and a fresh-clone walkthrough are in
+[docs/BUILDING.md](docs/BUILDING.md). Tests are described in
+[docs/TESTING.md](docs/TESTING.md). Measurements are in
+[docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md).
+
+## Data and configuration locations
+
+| What | Where |
+| --- | --- |
+| Plugin DLL | `<OBS>\obs-plugins\64bit\tiktok-live-dock.dll` |
+| Backend (production) | `%ProgramData%\obs-studio\plugins\tiktok-live-dock\` |
+| Backend (portable) | `<OBS>\obs-plugins\64bit\tiktok-live-dock\` |
+| Settings, database, logs | `%LOCALAPPDATA%\TikTokLIVEDock\` (`config.json`, `secrets.json`, `tld.db`, `logs\`) |
+
+See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for every setting and
+retention rule, and [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for
+diagnostics.
+
+## Automatic updates: current status
+
+The update system is implemented and tested (signature tamper rejection,
+checksum/size checks, staged install, backup, rollback and recovery; see
+`tests/integration/updater-e2e.mjs` and the Rust tests). The release public key
+is embedded in `tld-update-core` and **its private key is not in this
+repository**. No official update manifest has been published yet, so update
+checks return "not available / failed" until the owner configures the
+`TLD_RELEASE_SIGNING_KEY` GitHub secret and publishes the `update-channel`
+release. See [docs/RELEASING.md](docs/RELEASING.md).
+
+## Licensing
+
+Project code is ISC (see `LICENSE`). The bundled connector sidecar uses
+`tiktok-live-connector`, which is **AGPL-3.0-only**; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
+[docs/LICENSING.md](docs/LICENSING.md) for the obligations and the decision
+that the project owner must confirm before redistributing binaries.
+
+## Status, limitations and contributing
+
+- [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md): what is
+  implemented, verified, simulated, or still unverified.
+- [docs/ORIGINAL_PROJECT_AUDIT.md](docs/ORIGINAL_PROJECT_AUDIT.md): legacy
+  audit and migration map.
+- [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+- [CHANGELOG.md](CHANGELOG.md).
+
+The most important unverified item is a full real TikTok LIVE session with
+every event type (see status document); the connector code path is the pinned
+upstream library and was tested against TikTok far enough to receive a
+classified `user_offline` response, but no live broadcaster was available in
+the build environment. Treat v4.0.0 as release-candidate until that check and
+the owner's signing-key setup are complete.

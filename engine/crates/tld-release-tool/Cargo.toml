@@ -1,0 +1,15 @@
+[package]
+name = "tld-release-tool"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline release tooling: signing key generation, manifest signing and package hashing for TikTok LIVE Dock."
+
+[dependencies]
+tld-update-core.workspace = true
+ed25519-dalek.workspace = true
+rand_core = { version = "0.6", features = ["getrandom"] }
+base64.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true

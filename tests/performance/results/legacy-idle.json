@@ -1,0 +1,69 @@
+{
+  "benchmark": "legacy-node-server",
+  "mode": "idle/standby",
+  "timestampUtc": "2026-12-20T21:33:02.7531045Z",
+  "legacyVersion": "1.0.0 (package.json; legacy v3.x source)",
+  "node": "v22.24.0",
+  "host": {
+    "logicalCpus": 16,
+    "node": "v22.24.0"
+  },
+  "startupToHttpReadyMs": 1586.1,
+  "measuredDurationSec": 20.37,
+  "httpDashboardOk": true,
+  "shutdownMs": 69.8,
+  "process": {
+    "workingSetMb": 63.63,
+    "privateMb": 68.53,
+    "peakWorkingSetMb": 76.67,
+    "workingSetDeltaMb": -11.48,
+    "privateDeltaMb": -16.22,
+    "threads": 16,
+    "handles": 288,
+    "cpuSeconds": 0.094,
+    "cpuPercentOneCore": 0.46,
+    "cpuPercentOfAllCores": 0.03,
+    "readMb": 0,
+    "writeMb": 0,
+    "memorySamples": [
+      {
+        "tSec": 0,
+        "workingSetMb": 75.11,
+        "privateMb": 84.75
+      },
+      {
+        "tSec": 5,
+        "workingSetMb": 63.63,
+        "privateMb": 68.53,
+        "cpuSec": 1.672
+      },
+      {
+        "tSec": 10,
+        "workingSetMb": 63.63,
+        "privateMb": 68.53,
+        "cpuSec": 1.672
+      },
+      {
+        "tSec": 15,
+        "workingSetMb": 63.63,
+        "privateMb": 68.53,
+        "cpuSec": 1.672
+      }
+    ]
+  },
+  "notes": "Legacy server copied to a temp folder and started with the bundled Node 22.24.0 runtime. It uses its stored username 'username' and reconnects on its own schedule; no live session was active. The legacy browser docks render in OBS CEF and their memory is not included here (measured separately as the legacy OBS/CEF overhead is not available without a legacy OBS setup).",
+  "logTail": [
+    "=================================",
+    "          TikTok Dock",
+    "=================================",
+    "Username: @username",
+    "Stats Dock: http://localhost:3000",
+    "Alerts Dock: http://localhost:3000/alerts.html",
+    "Alert sounds: DISABLED BY DEFAULT",
+    "Coin tracking: ENABLED",
+    "Estimated coin USD: $0.005",
+    "=================================",
+    "[DOCK] http://localhost:3000",
+    "[DOCK] Alerts: http://localhost:3000/alerts.html"
+  ]
+}

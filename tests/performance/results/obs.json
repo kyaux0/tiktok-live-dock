@@ -1,0 +1,320 @@
+{
+  "benchmark": "obs-native-plugin",
+  "timestampUtc": "2026-12-20T22:04:02.0230997Z",
+  "obsRootCopy": "<TEMP>\\tld-obs-test\\obs-studio",
+  "hostLogicalCpus": 16,
+  "durationSec": 15,
+  "repeats": 2,
+  "runs": {
+    "baseline": [
+      {
+        "label": "baseline-1",
+        "minimized": true,
+        "startupToDocksMs": null,
+        "measuredDurationSec": 15.99,
+        "obs": {
+          "workingSetMb": 173.56,
+          "privateMb": 240.93,
+          "peakWorkingSetMb": 174.2,
+          "workingSetDeltaMb": 0.16,
+          "privateDeltaMb": 0.11,
+          "cpuSeconds": 2.688,
+          "cpuPercentOneCore": 16.81,
+          "cpuPercentOfAllCores": 1.05,
+          "readMb": 0,
+          "writeMb": 0,
+          "memorySamples": [
+            {
+              "tSec": 0,
+              "obsWorkingSetMb": 173.4,
+              "obsPrivateMb": 240.82
+            },
+            {
+              "tSec": 5,
+              "obsWorkingSetMb": 173.52,
+              "obsPrivateMb": 240.93,
+              "obsCpuSec": 9.359
+            },
+            {
+              "tSec": 10,
+              "obsWorkingSetMb": 173.53,
+              "obsPrivateMb": 240.92,
+              "obsCpuSec": 10.094
+            }
+          ]
+        },
+        "shutdownMs": 1581.8,
+        "shutdownMethod": "CloseMainWindow",
+        "obsLog": "<TEMP>\\tld-obs-bench-e508a65c2c914688a7e5a1d6c74a5192\\obs-baseline\\config\\obs-studio\\logs\\2026-12-20 23-01-13.txt",
+        "pluginDockCount": null,
+        "pluginLines": [],
+        "pluginTimeoutCount": 0
+      },
+      {
+        "label": "baseline-2",
+        "minimized": true,
+        "startupToDocksMs": null,
+        "measuredDurationSec": 15.71,
+        "obs": {
+          "workingSetMb": 172.77,
+          "privateMb": 240.8,
+          "peakWorkingSetMb": 172.77,
+          "workingSetDeltaMb": 0.38,
+          "privateDeltaMb": 0.36,
+          "cpuSeconds": 2.781,
+          "cpuPercentOneCore": 17.7,
+          "cpuPercentOfAllCores": 1.11,
+          "readMb": 0,
+          "writeMb": 0,
+          "memorySamples": [
+            {
+              "tSec": 0,
+              "obsWorkingSetMb": 172.39,
+              "obsPrivateMb": 240.44
+            },
+            {
+              "tSec": 5,
+              "obsWorkingSetMb": 172.46,
+              "obsPrivateMb": 240.52,
+              "obsCpuSec": 10.141
+            },
+            {
+              "tSec": 10,
+              "obsWorkingSetMb": 172.57,
+              "obsPrivateMb": 240.58,
+              "obsCpuSec": 11.156
+            }
+          ]
+        },
+        "shutdownMs": 1424,
+        "shutdownMethod": "CloseMainWindow",
+        "obsLog": "<TEMP>\\tld-obs-bench-e508a65c2c914688a7e5a1d6c74a5192\\obs-baseline\\config\\obs-studio\\logs\\2026-12-20 23-03-22.txt",
+        "pluginDockCount": null,
+        "pluginLines": [],
+        "pluginTimeoutCount": 0
+      }
+    ],
+    "withPlugin": [
+      {
+        "label": "with-plugin-1",
+        "minimized": true,
+        "startupToDocksMs": 14585.9,
+        "measuredDurationSec": 16.39,
+        "obs": {
+          "workingSetMb": 206.27,
+          "privateMb": 269.87,
+          "peakWorkingSetMb": 207.39,
+          "workingSetDeltaMb": 1.21,
+          "privateDeltaMb": 1.16,
+          "cpuSeconds": 4.078,
+          "cpuPercentOneCore": 24.88,
+          "cpuPercentOfAllCores": 1.56,
+          "readMb": 0,
+          "writeMb": 0,
+          "memorySamples": [
+            {
+              "tSec": 0,
+              "obsWorkingSetMb": 205.05,
+              "obsPrivateMb": 268.71
+            },
+            {
+              "tSec": 5,
+              "obsWorkingSetMb": 205.54,
+              "obsPrivateMb": 269.22,
+              "obsCpuSec": 12.609
+            },
+            {
+              "tSec": 10,
+              "obsWorkingSetMb": 205.92,
+              "obsPrivateMb": 269.6,
+              "obsCpuSec": 13.906
+            }
+          ]
+        },
+        "shutdownMs": 1600,
+        "shutdownMethod": "CloseMainWindow",
+        "obsLog": "<TEMP>\\tld-obs-test\\obs-studio\\config\\obs-studio\\logs\\2026-12-20 23-01-53.txt",
+        "pluginDockCount": 5,
+        "pluginLines": [
+          "23:02:02.796: [tiktok-live-dock] module loaded (built Dec 20 2026 11:33:33).",
+          "23:02:03.375: [tiktok-live-dock] TikTok LIVE Dock plugin 4.0.0 (IPC protocol 1) starting. OBS 32.2.2, engine: <TEMP>/tld-obs-test/obs-studio/obs-plugins/64bit/tiktok-live-dock/engine/tld-engine.exe",
+          "23:02:03.408: [tiktok-live-dock] Started engine process (<TEMP>/tld-obs-test/obs-studio/obs-plugins/64bit/tiktok-live-dock/engine/tld-engine.exe)",
+          "23:02:06.665: [tiktok-live-dock] Registered 5 docks (View > Docks > TikTok LIVE).",
+          "23:02:06.848: [tiktok-live-dock] First run: revealed the Statistics dock (View > Docks lists all TikTok LIVE docks).",
+          "23:02:07.999: [tiktok-live-dock] Timed out connecting to the engine."
+        ],
+        "pluginTimeoutCount": 1,
+        "engine": {
+          "pid": 564,
+          "workingSetMb": 11.95,
+          "privateMb": 5.35,
+          "peakWorkingSetMb": 11.97,
+          "workingSetDeltaMb": -0.03,
+          "privateDeltaMb": -0.05,
+          "cpuSeconds": 0.031,
+          "cpuPercentOneCore": 0.19,
+          "cpuPercentOfAllCores": 0.01,
+          "readMb": 0,
+          "writeMb": 0,
+          "memorySamples": [
+            {
+              "tSec": 0,
+              "engineWorkingSetMb": 11.97,
+              "enginePrivateMb": 5.41
+            },
+            {
+              "tSec": 5,
+              "engineWorkingSetMb": 11.97,
+              "enginePrivateMb": 5.41,
+              "engineCpuSec": 0.172
+            },
+            {
+              "tSec": 10,
+              "engineWorkingSetMb": 11.97,
+              "enginePrivateMb": 5.41,
+              "engineCpuSec": 0.172
+            }
+          ]
+        },
+        "engineExitAfterObsCloseMs": 20.6,
+        "engineLogTail": [
+          "2026-12-20T22:02:03.585304Z  INFO tld_engine::engine: starting TikTok LIVE Dock engine version=\"4.0.0\" data_dir=<TEMP>/tld-obs-bench-e508a65c2c914688a7e5a1d6c74a5192/data-plugin-1 pipe=tiktok-live-dock-v4-2455b7ce",
+          "2026-12-20T22:02:03.717063Z  INFO tld_engine::engine: IPC listening endpoint=\\\\.\\pipe\\tiktok-live-dock-v4-2455b7ce",
+          "2026-12-20T22:02:08.211207Z  INFO tld_engine::engine: IPC client connected client_id=1 client=obs-plugin version=4.0.0"
+        ],
+        "ipcConnected": true
+      },
+      {
+        "label": "with-plugin-2",
+        "minimized": true,
+        "startupToDocksMs": 13928.5,
+        "measuredDurationSec": 16.4,
+        "obs": {
+          "workingSetMb": 205.29,
+          "privateMb": 269.08,
+          "peakWorkingSetMb": 206.54,
+          "workingSetDeltaMb": 1.34,
+          "privateDeltaMb": 1.29,
+          "cpuSeconds": 3.844,
+          "cpuPercentOneCore": 23.44,
+          "cpuPercentOfAllCores": 1.47,
+          "readMb": 0,
+          "writeMb": 0,
+          "memorySamples": [
+            {
+              "tSec": 0,
+              "obsWorkingSetMb": 203.95,
+              "obsPrivateMb": 267.79
+            },
+            {
+              "tSec": 5,
+              "obsWorkingSetMb": 204.46,
+              "obsPrivateMb": 268.31,
+              "obsCpuSec": 13.203
+            },
+            {
+              "tSec": 10,
+              "obsWorkingSetMb": 204.9,
+              "obsPrivateMb": 268.73,
+              "obsCpuSec": 14.375
+            }
+          ]
+        },
+        "shutdownMs": 1316.9,
+        "shutdownMethod": "CloseMainWindow",
+        "obsLog": "<TEMP>\\tld-obs-test\\obs-studio\\config\\obs-studio\\logs\\2026-12-20 23-02-38.txt",
+        "pluginDockCount": 5,
+        "pluginLines": [
+          "23:02:46.939: [tiktok-live-dock] module loaded (built Dec 20 2026 11:33:33).",
+          "23:02:47.689: [tiktok-live-dock] TikTok LIVE Dock plugin 4.0.0 (IPC protocol 1) starting. OBS 32.2.2, engine: <TEMP>/tld-obs-test/obs-studio/obs-plugins/64bit/tiktok-live-dock/engine/tld-engine.exe",
+          "23:02:47.719: [tiktok-live-dock] Started engine process (<TEMP>/tld-obs-test/obs-studio/obs-plugins/64bit/tiktok-live-dock/engine/tld-engine.exe)",
+          "23:02:50.989: [tiktok-live-dock] Registered 5 docks (View > Docks > TikTok LIVE).",
+          "23:02:51.150: [tiktok-live-dock] First run: revealed the Statistics dock (View > Docks lists all TikTok LIVE docks).",
+          "23:02:52.416: [tiktok-live-dock] Timed out connecting to the engine."
+        ],
+        "pluginTimeoutCount": 1,
+        "engine": {
+          "pid": 1976,
+          "workingSetMb": 11.93,
+          "privateMb": 5.34,
+          "peakWorkingSetMb": 11.98,
+          "workingSetDeltaMb": -0.05,
+          "privateDeltaMb": -0.09,
+          "cpuSeconds": 0.031,
+          "cpuPercentOneCore": 0.19,
+          "cpuPercentOfAllCores": 0.01,
+          "readMb": 0,
+          "writeMb": 0,
+          "memorySamples": [
+            {
+              "tSec": 0,
+              "engineWorkingSetMb": 11.98,
+              "enginePrivateMb": 5.43
+            },
+            {
+              "tSec": 5,
+              "engineWorkingSetMb": 11.98,
+              "enginePrivateMb": 5.43,
+              "engineCpuSec": 0.172
+            },
+            {
+              "tSec": 10,
+              "engineWorkingSetMb": 11.98,
+              "enginePrivateMb": 5.43,
+              "engineCpuSec": 0.172
+            }
+          ]
+        },
+        "engineExitAfterObsCloseMs": 131.2,
+        "engineLogTail": [
+          "2026-12-20T22:02:47.917441Z  INFO tld_engine::engine: starting TikTok LIVE Dock engine version=\"4.0.0\" data_dir=<TEMP>/tld-obs-bench-e508a65c2c914688a7e5a1d6c74a5192/data-plugin-2 pipe=tiktok-live-dock-v4-2455b7ce",
+          "2026-12-20T22:02:48.008692Z  INFO tld_engine::engine: IPC listening endpoint=\\\\.\\pipe\\tiktok-live-dock-v4-2455b7ce",
+          "2026-12-20T22:02:52.628174Z  INFO tld_engine::engine: IPC client connected client_id=1 client=obs-plugin version=4.0.0"
+        ],
+        "ipcConnected": true
+      }
+    ]
+  },
+  "averages": {
+    "baselineObsWorkingSetMb": 173.17,
+    "baselineObsPrivateMb": 240.86,
+    "baselineObsCpuPercentOneCore": 17.26,
+    "pluginObsWorkingSetMb": 205.78,
+    "pluginObsPrivateMb": 269.48,
+    "pluginObsCpuPercentOneCore": 24.16,
+    "engineWorkingSetMb": 11.94,
+    "enginePrivateMb": 5.34,
+    "engineCpuPercentOneCore": 0.19
+  },
+  "perCycle": [
+    {
+      "cycle": 1,
+      "order": "baseline then plugin",
+      "obsWorkingSetDeltaMb": 32.71,
+      "obsPrivateDeltaMb": 28.94,
+      "engineWorkingSetMb": 11.95,
+      "enginePrivateMb": 5.35,
+      "combinedWorkingSetDeltaMb": 44.66,
+      "combinedPrivateDeltaMb": 34.29
+    },
+    {
+      "cycle": 2,
+      "order": "plugin then baseline",
+      "obsWorkingSetDeltaMb": 32.52,
+      "obsPrivateDeltaMb": 28.28,
+      "engineWorkingSetMb": 11.93,
+      "enginePrivateMb": 5.34,
+      "combinedWorkingSetDeltaMb": 44.45,
+      "combinedPrivateDeltaMb": 33.62
+    }
+  ],
+  "incremental": {
+    "obsWorkingSetDeltaMb": 32.61,
+    "obsPrivateDeltaMb": 28.61,
+    "engineWorkingSetMb": 11.94,
+    "enginePrivateMb": 5.34,
+    "combinedWorkingSetDeltaMb": 44.55,
+    "combinedPrivateDeltaMb": 33.96
+  },
+  "notes": "Portable OBS copy, same config/profile, idle (no monitoring, update checks disabled), alternating baseline/plugin runs. Incremental averages = (OBS with plugin - baseline OBS) + tld-engine. Working set includes shared pages and is noisy; private bytes are a better plugin-only indicator. The Node connector is not started while idle."
+}

@@ -1,0 +1,198 @@
+{
+  "benchmark": "tld-engine + node bridge (live mode, nonexistent user)",
+  "timestampUtc": "2026-12-20T22:11:58.406Z",
+  "seconds": 9.04,
+  "username": "tld_bench_offline_9f3k",
+  "nodeRuntime": "<TEMP>\\tld-node-runtime\\extract\\node-v22.24.0-win-x64\\node.exe",
+  "startupToSnapshotMs": 113.6,
+  "engine": {
+    "workingSetMb": 12.56,
+    "privateMb": 5.76,
+    "peakWorkingSetMb": 12.56,
+    "cpuSeconds": 0,
+    "cpuPercentOneCore": 0,
+    "readMb": 0,
+    "writeMb": 0.02
+  },
+  "bridge": {
+    "pid": 5460,
+    "sampledTotalSec": 1.64,
+    "sampledRunningSec": 1.64,
+    "sampleCount": 15,
+    "lastRunningWorkingSetMb": 71.72,
+    "lastRunningPrivateMb": 84.14,
+    "maxSampledWorkingSetMb": 71.72,
+    "maxSampledPrivateMb": 84.14,
+    "peakWorkingSetMb": 71.72,
+    "threads": 17,
+    "handles": 237,
+    "cpuSecondsObserved": 0.218,
+    "cpuPercentOneCoreWhileRunning": 13.29,
+    "cpuSecondsTotalAtLastRunningSample": 1.359,
+    "teardownSampleObserved": false,
+    "samples": [
+      {
+        "tSec": 0,
+        "workingSetMb": 66.73,
+        "privateMb": 48.74,
+        "peakWorkingSetMb": 69.16,
+        "cpuSeconds": 1.141,
+        "threads": 12,
+        "handles": 217
+      },
+      {
+        "tSec": 0.19,
+        "workingSetMb": 70.66,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 70.66,
+        "cpuSeconds": 1.297,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 0.3,
+        "workingSetMb": 71.25,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.25,
+        "cpuSeconds": 1.313,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 0.41,
+        "workingSetMb": 71.25,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.25,
+        "cpuSeconds": 1.313,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 0.52,
+        "workingSetMb": 71.48,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.48,
+        "cpuSeconds": 1.344,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 0.63,
+        "workingSetMb": 71.48,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.48,
+        "cpuSeconds": 1.344,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 0.74,
+        "workingSetMb": 71.48,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.48,
+        "cpuSeconds": 1.344,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 0.84,
+        "workingSetMb": 71.48,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.48,
+        "cpuSeconds": 1.344,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 0.95,
+        "workingSetMb": 71.48,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.48,
+        "cpuSeconds": 1.344,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 1.06,
+        "workingSetMb": 71.48,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.48,
+        "cpuSeconds": 1.344,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 1.17,
+        "workingSetMb": 71.48,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.48,
+        "cpuSeconds": 1.344,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 1.28,
+        "workingSetMb": 71.48,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.48,
+        "cpuSeconds": 1.344,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 1.39,
+        "workingSetMb": 71.48,
+        "privateMb": 83.59,
+        "peakWorkingSetMb": 71.48,
+        "cpuSeconds": 1.344,
+        "threads": 17,
+        "handles": 232
+      },
+      {
+        "tSec": 1.53,
+        "workingSetMb": 71.71,
+        "privateMb": 84.14,
+        "peakWorkingSetMb": 71.71,
+        "cpuSeconds": 1.359,
+        "threads": 17,
+        "handles": 237
+      },
+      {
+        "tSec": 1.64,
+        "workingSetMb": 71.72,
+        "privateMb": 84.14,
+        "peakWorkingSetMb": 71.72,
+        "cpuSeconds": 1.359,
+        "threads": 17,
+        "handles": 237
+      }
+    ]
+  },
+  "combinedAtBridgeLastRunningSample": {
+    "workingSetMb": 84.28,
+    "privateMb": 89.9,
+    "note": "engine measured over the full window; bridge uses its last running sample (it exits after the permanent lookup failure)"
+  },
+  "bridgeGoneAfterDisconnect": true,
+  "connectionFrames": [
+    {
+      "state": "error",
+      "retryable": false,
+      "attempt": 0,
+      "errorClass": "auth",
+      "error": "[fetchRoomIdRoute] Failed to retrieve Room ID from all sources.\n  1. [fetchRoomInfoHtmlRoute] Failed to extract the SIGI_STATE HTML tag, you might be blocked by TikTok.\n  2. [fetchRoomInfoApiLiveRoute] API Error 19881007 (user_not_found)\n  3. [fetchRoomIdRoute] Failed to retrieve the Room ID from E…"
+    }
+  ],
+  "lastConnection": {
+    "state": "error",
+    "retryable": false,
+    "attempt": 0,
+    "error": "[fetchRoomIdRoute] Failed to retrieve Room ID from all sources.\n  1. [fetchRoomInfoHtmlRoute] Failed to extract the SIGI_STATE HTML tag, you might be blocked by TikTok.\n  2. [fetchRoomInfoApiLiveRoute] API Error 19881007 (user_not_found)\n  3. [fetchRoomIdRoute] Failed to retrieve the Room ID from E…",
+    "errorClass": "auth"
+  },
+  "notes": [
+    "Contacts TikTok through the real bridge for a nonexistent user. TikTok answers user_not_found (classified permanent/auth), so the engine closes the bridge after its connect attempt; bridge figures are a short-lived startup/connect footprint, not a steady-state active-LIVE figure.",
+    "The engine is sampled over the full window and stays alive after the bridge exits. Node is not running at all in idle or simulator modes.",
+    "Bridge runtime: Node.js 22.24.0 + pinned tiktok-live-connector@2.6.0."
+  ]
+}

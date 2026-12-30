@@ -1,0 +1,54 @@
+name: Upstream connector watch
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-connector:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare pinned tiktok-live-connector with npm latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          PINNED=$(node -p "require('./engine/connector-bridge/package.json').dependencies['tiktok-live-connector']")
+          LATEST=$(npm view tiktok-live-connector version)
+          LICENSE=$(npm view tiktok-live-connector license)
+          echo "pinned=$PINNED latest=$LATEST license=$LICENSE"
+          if [ "$PINNED" = "$LATEST" ]; then
+            echo "Connector is current."
+            exit 0
+          fi
+          TITLE="Upstream: tiktok-live-connector $LATEST available"
+          EXISTING=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq 'length')
+          if [ "$EXISTING" != "0" ]; then
+            echo "Issue already exists."
+            exit 0
+          fi
+          cat > /tmp/issue.md <<EOF
+          npm reports **tiktok-live-connector $LATEST** (license: $LICENSE). The bridge pins **$PINNED**.
+
+          Upstream releases can change TikTok's webcast protocol. Do **not** merge or ship an update automatically.
+
+          Checklist:
+          - [ ] Read the upstream release notes and license.
+          - [ ] Update the pin in \`engine/connector-bridge/package.json\` and run \`npm install\` in that folder.
+          - [ ] Run \`npm test\` (bridge tests) and \`cargo test --workspace\`.
+          - [ ] Run the engine simulator and integration tests.
+          - [ ] Verify one real LIVE session on a test account, including chat, gifts, likes, follows, joins, shares, Fan Club, stream end and reconnect.
+          - [ ] Update \`docs/UPSTREAM_COMPATIBILITY.md\` and \`CHANGELOG.md\`.
+
+          This issue was opened by the scheduled upstream watch workflow.
+          EOF
+          gh issue create --title "$TITLE" --body-file /tmp/issue.md

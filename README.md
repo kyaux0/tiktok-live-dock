@@ -57,7 +57,7 @@ That's it. No TikTok login. No Node.js install. No configuration files. OBS reme
 
 | Dock | What it shows |
 | --- | --- |
-| 📈 **Statistics** | Viewers, likes, followers, gifts, estimated payout, session time, top gifters, and the update banner. |
+| 📈 **Stats** | Viewers, likes, followers, gifts, estimated payout, session time, top gifters, and the update banner. |
 | 💬 **Activity** | A live feed of chat, gifts, follows, joins, shares, Fan Club, milestones, and system events. Filter by type. |
 | 🔔 **Alerts** | Big event cards for follows, gifts, and milestones. Joins hide automatically. |
 | 🎛️ **Session** | Username, live or simulator mode, Start/Stop, connection details, session history, and data controls. |

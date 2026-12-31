@@ -61,7 +61,7 @@ That's it. No TikTok login. No Node.js install. No configuration files. OBS reme
 | 💬 **Activity** | A live feed of chat, gifts, follows, joins, shares, Fan Club, milestones, and system events. Filter by type. |
 | 🔔 **Alerts** | Big event cards for follows, gifts, and milestones. Joins hide automatically. |
 | 🎛️ **Session** | Username, live or simulator mode, Start/Stop, connection details, session history, and data controls. |
-| ⚙️ **Settings** | Sound cues, alert options, retention, API key, updates, log level, and save/revert. |
+| ⚙️ **Setup** | Sound cues, alert options, retention, API key, updates, log level, and save/revert. |
 
 ---
 

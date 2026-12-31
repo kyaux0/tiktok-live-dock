@@ -11,9 +11,11 @@ No browser source. No local web server. No external dashboard.
 [![Version](https://img.shields.io/badge/version-4.0.0%20RC-FF6B35?style=for-the-badge)](#-whats-new-in-v4)
 [![License](https://img.shields.io/badge/license-ISC-22C55E?style=for-the-badge)](LICENSE)
 
-**[Install](#-install-in-2-minutes) · [Features](#-five-docks-one-plugin) · [Screenshots](#-screenshots) · [Docs](#-documentation)**
+**[Install](#-install-in-2-minutes) · [Features](#-five-docks-one-plugin) · [Docs](#-documentation)**
 
 </div>
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/f2beee3b-bfbe-4189-b59d-dc17ff407d54" />
 
 ---
 

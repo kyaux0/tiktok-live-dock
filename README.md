@@ -15,7 +15,8 @@ No browser source. No local web server. No external dashboard.
 
 </div>
 
-<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/f2beee3b-bfbe-4189-b59d-dc17ff407d54" />
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/7640a7df-77d2-46d0-8c21-9cce021b1ba1" />
+
 
 ---
 
